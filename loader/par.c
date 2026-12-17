@@ -1060,6 +1060,25 @@ void par_install(HMODULE core, const char* dir)
     LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_freq_us = (double)f.QuadPart / 1e6;
     g_base = (unsigned char*)core;
     if (par_bl2_try_install(core, g_stats, g_skip)) return;              // Borderlands 2 core: see par_bl2.c
+    // Sacred 2 Gold runs on the installed PhysX 2.7.5 legacy runtime. Two builds:
+    //  - 2.7.5.44 (the legacy runtime NVIDIA's current driver installs, Engine\v2.7.5): frame-pointer build of the same source (par_280.c entry 9);
+    //  - 2.7.5.37 (the 2010 core from the game's bundled PhysX 9.10.0513 installer): the audited 2.7.3.50 code byte for byte except call displacements
+    //    (par_280.c entry 8). Enabling PhysX effects with that old core aborts the game on a current Windows, so it is not pinned.
+    // Cloth is not mapped for either core.
+    if (par_core_file_matches(core, 7984848, 0x354860A0u)) {
+        if (par_280_install(g_base, 9)) {
+            g_threads = n; par_ctl_set_game(PC_GAME_SACRED2);
+            logf_("par: hook installed in core 2.7.5.44, 7,984,848 bytes (NVIDIA legacy runtime), %s, %d threads total", enabled ? "ENABLED" : "dormant", n);
+        }
+        return;
+    }
+    if (par_core_file_matches(core, 4339040, 0xDF2E2F51u)) {
+        if (par_280_install(g_base, 8)) {
+            g_threads = n; par_ctl_set_game(PC_GAME_SACRED2);
+            logf_("par: hook installed in core 2.7.5.37, 4,339,040 bytes (Sacred 2 Gold), %s, %d threads total", enabled ? "ENABLED" : "dormant", n);
+        }
+        return;
+    }
     // Installed 2.7.3 runtime core (Cryostasis). It has no packet loop / context constructor to recognise it by; the collision stage is 2.8.0's
     // (par_280.c checks its code and both call sites), so it is identified by the whole file. Cloth is not mapped for this core.
     // Three builds: 2.7.3.50 (PhysX System Software 9.10.0513), the one the hook was written for; 2.7.3.28 (the PhysX 8.11.18 the demo bundles), the same

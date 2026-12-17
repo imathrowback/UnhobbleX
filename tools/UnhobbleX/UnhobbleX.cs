@@ -2199,7 +2199,7 @@ namespace UnhobbleX
         // ---------------------------------------------------------------- connection
         void Connect()
         {
-            foreach (var nm in new[] { "Borderlands2", "metro2033", "MetroLL", "mafia2", "ShippingPC-BmGame", "BatmanAC", "MirrorsEdge", "cryostasis", "minisim", "fpstest" })       // minisim / fpstest = my test harnesses
+            foreach (var nm in new[] { "Borderlands2", "metro2033", "MetroLL", "mafia2", "ShippingPC-BmGame", "BatmanAC", "MirrorsEdge", "cryostasis", "sacred2", "minisim", "fpstest" })       // minisim / fpstest = my test harnesses
                 foreach (var p in Process.GetProcessesByName(nm))
                     using (p)
                     {
@@ -2648,6 +2648,7 @@ namespace UnhobbleX
             if (n.StartsWith("mafia2")) return "Mafia II";
             if (n.StartsWith("mirrorsedge")) return "Mirror's Edge";
             if (n.StartsWith("cryostasis")) return "Cryostasis";
+            if (n.StartsWith("sacred2")) return "Sacred 2 Gold";
             if (b.I(Off.Game) == 3) return "PhysX 2.8.1 game";
             return b.I(Off.Game) == 2 ? "Borderlands 2" : (b.I(Off.Game) == 1 ? "PhysX 2.8.3 game" : "unknown core");
         }

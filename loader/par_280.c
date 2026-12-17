@@ -32,6 +32,12 @@ static const Core280 g_cores[] = {
     { "2.7.3.57 runtime (Cryostasis, PhysX 9.23.1019, 5,315,112 bytes)", 0x20B0F0, 0x207E28, 0x20B040, 0x20B19E, 1 },
     // PhysX System Software 9.09.0814, the one Arkham Asylum brings along: the 2.8.1.51 entry above moved (stage and everything under it identical)
     { "2.8.1.33 (Arkham Asylum, PhysX 9.09.0814, 4,543,768 bytes)",    0x2D9210, 0x2A6A0C, 0x2D9140, 0x2D92CF },
+    // Sacred 2 Gold: 2.7.5.37 from the game's bundled PhysX System Software 9.10.0513 (Engine\v2.7.5). The stage and per-packet functions are the audited
+    // 2.7.3.50 code byte for byte except for call displacements (same ret 34h / 38h, same 0xD0 / 0x18F relative layout); whole file identified in par.c.
+    { "2.7.5.37 (Sacred 2 Gold, PhysX 9.10.0513, 4,339,040 bytes)",    0x28C480, 0x2698FC, 0x28C3B0, 0x28C53F },
+    // 2.7.5.44: the legacy runtime NVIDIA's current driver installs in Engine\v2.7.5 (7,984,848 bytes): the same source compiled with frame pointers,
+    // the only 2.7.5 build that enables Sacred 2's PhysX effects without aborting on a current Windows. Whole file identified in par.c.
+    { "2.7.5.44 (NVIDIA legacy runtime, 7,984,848 bytes)",             0x20C180, 0x208EB8, 0x20C0D0, 0x20C22E, 1 },
 };
 #define NARGS           13
 #define MAX_WORKERS     31

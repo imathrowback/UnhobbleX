@@ -24,6 +24,7 @@
 #define PC_GAME_CRYO     5
 #define PC_GAME_MAFIA    6
 #define PC_GAME_ARKHAM_CITY 7     // Batman: Arkham City (par_bl2.c collision and SPH)
+#define PC_GAME_SACRED2  9        // Sacred 2 Gold (PhysX 2.7.5.37, par_280.c collision stage)
 
 #define PC_FLAG_PAR      1                  // step ran in parallel
 #define PC_FLAG_SMALL    2                  // hook on, but too little work: ran serially

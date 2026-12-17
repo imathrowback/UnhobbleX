@@ -65,6 +65,11 @@ namespace UnhobbleX
                           Effects = "debris, particles and cloth", EffectsPartial = "debris and particles", Hint = "Options → Display → APEX PhysX: Medium or High" },
             new GameDef { Name = "Mafia II Public Demo", SteamDir = "Mafia II - Public Demo", Tail = "pc", Exe = "mafia2.exe", AppId = 50280, Cloth = true, Bundled = @"..\3rd\PhysX_9.10.0513_SystemSoftware.msi",
                           Effects = "debris, particles and cloth", EffectsPartial = "debris and particles", Hint = "Options → Display → APEX PhysX: Medium or High" },
+            // PhysX SDK 2.7.5 (s2render.dll calls NxCreatePhysicsSDK with 0x02070500 and NxGetCookingLib with the same value). Setup unpacks the game's
+            // own 2.7.5.37 core from its bundled PhysX 9.10.0513 installer into UnhobbleX_PhysX\v2.7.5, like the other system-loader games; its
+            // collision stage is threaded through par_280.c.
+            new GameDef { Name = "Sacred 2 Gold", SteamDir = "Sacred 2 Gold", Tail = "system", Exe = "sacred2.exe", AppId = 225640, SystemLoader = true, RuntimeVersion = "2.7.5", Bundled = @"..\redist\PhysX\PhysX_9.10.0513_SystemSoftware.exe",
+                          Effects = "particle effects and debris", Hint = "Video options: PhysX effects on" },
             new GameDef { Name = "Batman: Arkham Asylum GOTY", SteamDir = "Batman Arkham Asylum GOTY", Tail = "Binaries", Exe = "ShippingPC-BmGame.exe", AppId = 35140, SystemLoader = true, RuntimeVersion = "2.8.1", Cloth = true, Bundled = @"..\redist\PhysX_9.08.14_9.09.0814_SystemSoftware.exe",
                           Effects = "debris, particles and cloth", EffectsPartial = "debris and particles", Hint = "Options → Graphics → PhysX: Normal or High" },
             // its own 2.8.4 core in Binaries\Win32 (collision and SPH; docs/ARKHAM_CITY_AUDIT.md)
@@ -90,6 +95,8 @@ namespace UnhobbleX
         const long CoreCryo = 3724640; const uint CoreCryoCrc = 0xB46092B4u;                       // installed 2.7.3.50 runtime (Cryostasis; PhysX System Software 9.10.0513)
         const long CoreCryo28 = 4146456; const uint CoreCryo28Crc = 0x528B2226u;                   // 2.7.3.28: what the demo's bundled PhysX 8.11.18 installs (loader/par_273.h)
         const long CoreCryo57 = 5315112; const uint CoreCryo57Crc = 0x5C746EF9u;                   // 2.7.3.57 from PhysX 9.23.1019 (current NVIDIA drivers)
+        const long CoreSacred = 4339040; const uint CoreSacredCrc = 0xDF2E2F51u;                  // Sacred 2 Gold: 2.7.5.37 from its bundled PhysX 9.10.0513 installer (Engine\v2.7.5)
+        const long CoreSacred44 = 7984848; const uint CoreSacred44Crc = 0x354860A0u;              // Sacred 2 Gold: 2.7.5.44 installed legacy runtime (NVIDIA driver, Engine\v2.7.5)
         const string AddedLoaderMarker = "PhysXLoader.dll.fixphysx-added";
         const string PinnedDir = "UnhobbleX_PhysX";     // loader/physx_loader.c takes <game>\UnhobbleX_PhysX\v<version>\PhysXCore.dll before the installed runtime
 
@@ -106,6 +113,8 @@ namespace UnhobbleX
                                Support = "particle collision threaded" },
             new BundledPhysX { Size = 41212184, MsiAt = 6153046, MsiLen = 34131976, Core = "2.8.1.33", CoreSize = CoreArkham33, CoreCrc = CoreArkham33Crc,          // Arkham Asylum: PhysX 9.09.0814
                                Support = "particle collision and cloth threaded, UnhobbleX+ cloth preview" },
+            new BundledPhysX { Size = 34013024, MsiAt = 6152915, MsiLen = 27860109, Core = "2.7.5.37", CoreSize = CoreSacred, CoreCrc = CoreSacredCrc,                // Sacred 2 Gold: PhysX 9.10.0513 (Wise EXE wrapping an MSI)
+                               Support = "particle collision threaded" },
         };
         const string Marker = "physx_loader attach";       // log text every build of our loader contains
 
@@ -719,6 +728,23 @@ namespace UnhobbleX
                                    + " supported: particle collision, neighbour search and SPH passes threaded, exact helper speed-ups. Simulator checks passed; about 4.7x the frame rate in the demo (measured on 2.7.3.50).";
                     }
                     else g.CoreText = "This PhysX 2.7.3 runtime is a build UnhobbleX does not know: no speed-up." + Found(core) + " Supported: 2.7.3.50 (PhysX System Software 9.10.0513), 2.7.3.28 (the PhysX 8.11.18 that comes with the demo) and 2.7.3.57 (PhysX 9.23).";
+                    return;
+                }
+                if (g.Def.RuntimeVersion == "2.7.5")
+                {
+                    uint crc = File.Exists(local) ? 0 : Crc32(core);
+                    if (File.Exists(local)) g.CoreText = "The game folder has its own PhysXCore.dll, a build UnhobbleX does not know: no speed-up." + Found(local);
+                    else if (len == CoreSacred44 && crc == CoreSacred44Crc)
+                    {
+                        g.CoreOk = true;
+                        g.CoreText = "PhysX 2.7.5.44 (the legacy runtime installed with the NVIDIA driver) supported: the particle collision stage is threaded across UnhobbleX's worker threads. Cloth and other stages are not mapped on this build.";
+                    }
+                    else if (len == CoreSacred && crc == CoreSacredCrc)
+                    {
+                        g.CoreOk = true;
+                        g.CoreText = "PhysX 2.7.5.37 (the core that came with Sacred 2 Gold) supported: the particle collision stage is threaded across UnhobbleX's worker threads. Cloth and other stages are not mapped on this build.";
+                    }
+                    else g.CoreText = "This PhysX 2.7.5 runtime is a build UnhobbleX does not know: no speed-up." + Found(core) + " Supported: 2.7.5.44 (NVIDIA's installed legacy runtime) and 2.7.5.37.";
                     return;
                 }
                 if (g.Def.RuntimeVersion == "2.8.1")
